@@ -507,7 +507,7 @@ static void ItHash_Init_Dma( void )
 /**
  * \brief Computes the SHA-1 digest of a message in DMA mode and waits for the end of the request.
  *
- * \param input     [in]:  Word-aligned message, may be NULL for the empty message
+ * \param input     [in]:  Word-aligned message, may be HASH_NULL_PTR for the empty message
  * \param inputSize [in]:  Message size in bytes
  * \param digest    [out]: SHA-1 digest (\ref IT_HASH_SHA1_DIGEST_SIZE bytes)
  *

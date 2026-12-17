@@ -175,11 +175,11 @@ void Ut_Hash_Get_ModuleVersion_ReturnsVersion( void )
 /* =========================== DEFAULT CONFIG ================================ */
 
 /**
- * \brief   Hash_Get_DefaultConfig() fills default configuration, rejects NULL.
+ * \brief   Hash_Get_DefaultConfig() fills default configuration, rejects HASH_NULL_PTR.
  *
  * \par Expected results
  * - HASH_REQUEST_OK, POLL transfer mode, Gpdma1 channel 0 low priority, IRQ prio 0, no callbacks.
- * - NULL pointer: HASH_REQUEST_ERROR.
+ * - HASH_NULL_PTR pointer: HASH_REQUEST_ERROR.
  */
 void Ut_Hash_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -195,7 +195,7 @@ void Ut_Hash_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_NULL( config.CompleteCallback );
     TEST_ASSERT_NULL( config.ErrorCallback );
 
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_DefaultConfig( HASH_NULL_PTR ) );
 }
 
 /* ============================ INITIALIZATION ================================ */
@@ -233,7 +233,7 @@ void Ut_Hash_Init_Isr_ActivatesInterrupt( void )
     config.IrqPriority = UT_HASH_IRQ_PRIO;
 
     Rcc_Set_PeriphActive_ExpectAndReturn( RCC_PERIPH_HASH, RCC_REQUEST_OK );
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, HASH_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, UT_HASH_IRQ_PRIO, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Active_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, NVIC_REQUEST_OK );
@@ -244,7 +244,7 @@ void Ut_Hash_Init_Isr_ActivatesInterrupt( void )
 
 
 /**
- * \brief   Hash_Init() rejects a NULL configuration and an invalid transfer mode.
+ * \brief   Hash_Init() rejects a HASH_NULL_PTR configuration and an invalid transfer mode.
  *
  * \par Expected results
  * - Both calls return HASH_REQUEST_ERROR, RCC / NVIC are never called.
@@ -255,7 +255,7 @@ void Ut_Hash_Init_InvalidArgs_ReturnsErrorWithoutAccess( void )
 
     config.XferMode = HASH_XFER_MODE_CNT;
 
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Init( NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Init( HASH_NULL_PTR ) );
     TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Init( &config ) );
 }
 
@@ -363,7 +363,7 @@ void Ut_Hash_Get_Capability_Sha3_256_MatchesLine( void )
 
 
 /**
- * \brief   Hash_Get_Capability() rejects a NULL output pointer and an out of range algorithm.
+ * \brief   Hash_Get_Capability() rejects a HASH_NULL_PTR output pointer and an out of range algorithm.
  *
  * \par Expected results
  * - Both calls return HASH_REQUEST_ERROR.
@@ -376,7 +376,7 @@ void Ut_Hash_Get_Capability_InvalidArgs_ReturnsError( void )
     UtHash_Expect_InitPoll();
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Init( &config ) );
 
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_Capability( HASH_ALGO_SHA1, NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_Capability( HASH_ALGO_SHA1, HASH_NULL_PTR ) );
     TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_Capability( HASH_ALGO_CNT, &supported ) );
 }
 
@@ -448,7 +448,7 @@ void Ut_Hash_Get_State_IdleAfterInit( void )
  *
  * \par Expected results
  * - First call returns HASH_XFER_ERROR_NONE (nothing happened yet); the getter
- *   always succeeds for a non-NULL pointer and rejects a NULL pointer.
+ *   always succeeds for a non-HASH_NULL_PTR pointer and rejects a HASH_NULL_PTR pointer.
  */
 void Ut_Hash_Get_XferError_ReturnsAndClears( void )
 {
@@ -456,13 +456,13 @@ void Ut_Hash_Get_XferError_ReturnsAndClears( void )
 
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Get_XferError( &xferError ) );
     TEST_ASSERT_EQUAL( HASH_XFER_ERROR_NONE, xferError );
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_XferError( NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Get_XferError( HASH_NULL_PTR ) );
 }
 
 /* ================================ ONE-SHOT ===================================== */
 
 /**
- * \brief   Hash_Set_Calculate() rejects a NULL request and an unsupported algorithm.
+ * \brief   Hash_Set_Calculate() rejects a HASH_NULL_PTR request and an unsupported algorithm.
  *
  * \par Expected results
  * - Both calls return HASH_REQUEST_ERROR, no register is written (HASH_CR stays 0).
@@ -476,7 +476,7 @@ void Ut_Hash_Set_Calculate_InvalidArgs_ReturnsErrorWithoutAccess( void )
     UtHash_Expect_InitPoll();
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Init( &config ) );
 
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Set_Calculate( NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Set_Calculate( HASH_NULL_PTR ) );
 
     request.Algorithm  = HASH_ALGO_MD5;        /* Not supported on STM32H5 */
     request.Mode       = HASH_MODE_HASH;
@@ -557,7 +557,7 @@ void Ut_Hash_Set_Calculate_EmptyPoll_WritesNoWord( void )
 
     request.Algorithm  = HASH_ALGO_SHA1;
     request.Mode       = HASH_MODE_HASH;
-    request.Input      = NULL;
+    request.Input      = HASH_NULL_PTR;
     request.InputSize  = 0u;
     request.Digest     = digest;
     request.DigestSize = sizeof( digest );
@@ -679,7 +679,7 @@ void Ut_Hash_Set_Calculate_DmaShortMessage_EndsByDigestInterrupt( void )
     request.Digest     = digest;
     request.DigestSize = sizeof( digest );
 
-    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, NULL );
+    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, HASH_NULL_PTR );
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Set_Calculate( &request ) );
 
     TEST_ASSERT_EQUAL_UINT32( UT_HASH_NBLW_3_BYTES, ( HASH->STR & HASH_STR_NBLW ) );
@@ -709,7 +709,7 @@ void Ut_Hash_Set_Calculate_DmaShortMessage_EndsByDigestInterrupt( void )
     TEST_ASSERT_EQUAL( HASH_STATE_IDLE, hashState );
     TEST_ASSERT_EQUAL_UINT32( 1u, utHash_CompleteCnt );
 
-    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, NULL );
+    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, HASH_NULL_PTR );
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Set_Calculate( &request ) );
 }
 
@@ -752,7 +752,7 @@ void Ut_Hash_Set_Calculate_DmaLongMessage_SplitsChunks( void )
     TEST_ASSERT_EQUAL_HEX32( HASH_CR_MDMAT, ( HASH->CR & HASH_CR_MDMAT ) );
     TEST_ASSERT_EQUAL_HEX32( UT_HASH_REG_ZERO, ( HASH->IMR & HASH_IMR_DCIE ) );
 
-    UtHash_Expect_DmaChunk( UT_HASH_DMA_TAIL_BLOCK, NULL );
+    UtHash_Expect_DmaChunk( UT_HASH_DMA_TAIL_BLOCK, HASH_NULL_PTR );
     utHash_DmaConfig.TransferCompleteIsr();
     TEST_ASSERT_EQUAL_HEX32( UT_HASH_REG_ZERO, ( HASH->CR & HASH_CR_MDMAT ) );
     TEST_ASSERT_EQUAL_HEX32( UT_HASH_REG_ZERO, ( HASH->IMR & HASH_IMR_DCIE ) );
@@ -779,7 +779,7 @@ void Ut_Hash_Set_Calculate_DmaEmptyMessage_PadsBySoftware( void )
 
     request.Algorithm  = HASH_ALGO_SHA1;
     request.Mode       = HASH_MODE_HASH;
-    request.Input      = NULL;
+    request.Input      = HASH_NULL_PTR;
     request.InputSize  = 0u;
     request.Digest     = digest;
     request.DigestSize = sizeof( digest );
@@ -820,7 +820,7 @@ void Ut_Hash_DmaError_EndsRequestWithDmaError( void )
     request.Digest     = digest;
     request.DigestSize = sizeof( digest );
 
-    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, NULL );
+    UtHash_Expect_DmaChunk( UT_HASH_DMA_ABC_BLOCK, HASH_NULL_PTR );
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Set_Calculate( &request ) );
 
     utHash_DmaConfig.ErrorIsr( GPDMA_ERROR_TRANSFER );
@@ -1067,7 +1067,7 @@ void Ut_Hash_ContextRoundTrip_KeepsIncompleteWord( void )
 
 
 /**
- * \brief   Hash_Set_Context() rejects a NULL context and a calculation already open.
+ * \brief   Hash_Set_Context() rejects a HASH_NULL_PTR context and a calculation already open.
  *
  * \par Expected results
  * - Both calls return HASH_REQUEST_ERROR.
@@ -1081,7 +1081,7 @@ void Ut_Hash_Set_Context_InvalidArgs_ReturnsError( void )
     UtHash_Expect_InitPoll();
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Init( &config ) );
 
-    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Set_Context( NULL ) );
+    TEST_ASSERT_EQUAL( HASH_REQUEST_ERROR, Hash_Set_Context( HASH_NULL_PTR ) );
 
     startConfig.Algorithm = HASH_ALGO_SHA1;
     startConfig.Mode       = HASH_MODE_HASH;
@@ -1105,7 +1105,7 @@ void Ut_Hash_IrqPriority_SetAndGet_UsesNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, UT_HASH_IRQ_PRIO, NVIC_REQUEST_OK );
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Set_IrqPriority( UT_HASH_IRQ_PRIO ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, HASH_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &irqPrio );
     TEST_ASSERT_EQUAL( HASH_REQUEST_OK, Hash_Get_IrqPriority( &irqPrio ) );
@@ -1151,7 +1151,7 @@ static void UtHash_Init_Dma( void )
     config.ErrorCallback    = UtHash_Callback_Error;
 
     Rcc_Set_PeriphActive_ExpectAndReturn( RCC_PERIPH_HASH, RCC_REQUEST_OK );
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, HASH_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Handler_AddCallback( UtHash_NvicHandlerStub );
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_HASH, UT_HASH_IRQ_PRIO, NVIC_REQUEST_OK );
@@ -1169,7 +1169,8 @@ static void UtHash_Init_Dma( void )
  * \brief Sets up the Gpdma mock expectations of one DMA chunk.
  *
  * \param blockSize [in]: Expected block size in bytes
- * \param srcAddr   [in]: Expected source address, NULL for the copy of the trailing bytes in the module (not checked)
+ * \param srcAddr   [in]: Expected source address, HASH_NULL_PTR for the copy of the trailing bytes in the module (not
+ *                        checked)
  */
 static void UtHash_Expect_DmaChunk( gpdma_BlockSize_t blockSize, const hash_Data_t * const srcAddr )
 {
@@ -1179,7 +1180,7 @@ static void UtHash_Expect_DmaChunk( gpdma_BlockSize_t blockSize, const hash_Data
                                           (gpdma_SrcAddr_t)(uintptr_t)srcAddr,
                                           GPDMA_REQUEST_OK );
 
-    if( NULL == srcAddr )
+    if( HASH_NULL_PTR == srcAddr )
     {
         Gpdma_Set_SourceAddr_IgnoreArg_sourceAddr();
     }

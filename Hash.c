@@ -169,10 +169,10 @@ static void                     Hash_DmaErrorIsr            ( gpdma_ErrorMaskId_
 
 /** Gpdma errors reported by the DMA mode. The suspension is left out: Hash_Set_Abort() stops the channel by
  *  Gpdma_Set_ChannelInactive(), which polls the suspension flag itself */
-#define HASH_DMA_ERROR_MASK               ( GPDMA_ERROR_TRANSFER      | \
-                                            GPDMA_ERROR_CONFIG_UPDATE | \
-                                            GPDMA_ERROR_CONFIG_ERROR  | \
-                                            GPDMA_ERROR_TRIG_OVERRUN )
+#define HASH_DMA_ERROR_MASK               ( (gpdma_ErrorMaskId_t)( (uint32_t)GPDMA_ERROR_TRANSFER      | \
+                                                                   (uint32_t)GPDMA_ERROR_CONFIG_UPDATE | \
+                                                                   (uint32_t)GPDMA_ERROR_CONFIG_ERROR  | \
+                                                                   (uint32_t)GPDMA_ERROR_TRIG_OVERRUN    ) )
 
 /** Context swap register count, group of the 512-bit block algorithms (SHA-1, SHA2-224, SHA2-256),
  *  HMAC-extended (conservative superset, RM0481/RM0492/RM0517 suspend/resume operations) */
@@ -375,7 +375,7 @@ hash_ModuleVersion_t Hash_Get_ModuleVersion( void )
  * Default configuration: POLL transfer mode, Gpdma1 channel 0 at low priority
  * (DMA mode only), interrupt priority 0, no callback.
  *
- * \param hashConfig [out]: Pointer to store default configuration. Must not be NULL.
+ * \param hashConfig [out]: Pointer to store default configuration. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -419,7 +419,7 @@ hash_RequestState_t Hash_Get_DefaultConfig( hash_Config_t * const hashConfig )
  * \pre   \p hashConfig shall not be \ref HASH_NULL_PTR and \ref hash_Config_t::XferMode
  *        shall be a valid value; otherwise \ref HASH_REQUEST_ERROR and nothing changes.
  *
- * \param hashConfig [in]: Pointer to Hash configuration, see \ref hash_Config_t. Must not be NULL.
+ * \param hashConfig [in]: Pointer to Hash configuration, see \ref hash_Config_t. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -585,6 +585,7 @@ void Hash_Task( void )
 {
     /* No periodic work needed: POLL mode requests are served synchronously,
      * ISR / DMA mode requests are served by the interrupt handlers. */
+    return;
 }
 
 
@@ -598,7 +599,7 @@ void Hash_Task( void )
  *        otherwise \ref HASH_REQUEST_ERROR.
  *
  * \param algorithm [in]:  Algorithm to query
- * \param supported [out]: \ref HASH_FUNCTION_ACTIVE if the device implements it. Must not be NULL.
+ * \param supported [out]: \ref HASH_FUNCTION_ACTIVE if the device implements it. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -634,7 +635,7 @@ hash_RequestState_t Hash_Get_Capability( hash_Algorithm_t algorithm, hash_Functi
  * \param digestSize [out]: Digest size in bytes, 0 for \ref HASH_ALGO_SHAKE128 /
  *                          \ref HASH_ALGO_SHAKE256 (the requested length of the
  *                          extendable output is taken from the request instead).
- *                          Must not be NULL.
+ *                          Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -662,7 +663,7 @@ hash_RequestState_t Hash_Get_DigestSize( hash_Algorithm_t algorithm, hash_DataCn
 /**
  * \brief Returns the request processing state of the peripheral.
  *
- * \param hashState [out]: Pointer to store the state. Must not be NULL.
+ * \param hashState [out]: Pointer to store the state. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -695,7 +696,7 @@ hash_RequestState_t Hash_Get_State( hash_State_t * const hashState )
 /**
  * \brief Returns the active transfer error mask and clears it.
  *
- * \param xferError [out]: Pointer to store the error mask. Must not be NULL.
+ * \param xferError [out]: Pointer to store the error mask. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -738,12 +739,12 @@ hash_RequestState_t Hash_Get_XferError( hash_XferError_t * const xferError )
  *
  * \pre   Module shall be initialized (\ref Hash_Init), the peripheral shall be
  *        idle (\ref Hash_Get_State), no incremental calculation open and \p request
- *        shall be valid (supported algorithm, non-NULL input/digest buffer for a
+ *        shall be valid (supported algorithm, non-HASH_NULL_PTR input/digest buffer for a
  *        non-zero size, digest buffer at least as long as the digest, DMA mode
  *        only with \ref HASH_MODE_HASH and a word-aligned input); otherwise
  *        \ref HASH_REQUEST_ERROR and the hardware is not touched.
  *
- * \param request [in]: Pointer to the request, see \ref hash_Request_t. Must not be NULL.
+ * \param request [in]: Pointer to the request, see \ref hash_Request_t. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if the request was
  *         accepted (the digest is ready already in POLL mode, later through the
@@ -807,11 +808,11 @@ hash_RequestState_t Hash_Set_Calculate( const hash_Request_t * const request )
  *        \ref HASH_XFER_MODE_ISR (the incremental interface is not available in
  *        \ref HASH_XFER_MODE_DMA, see the module report), no calculation already
  *        open, \p startConfig shall be valid (supported algorithm, HMAC not
- *        combined with SHAKE, non-NULL key for a non-zero key size); otherwise
+ *        combined with SHAKE, non-HASH_NULL_PTR key for a non-zero key size); otherwise
  *        \ref HASH_REQUEST_ERROR.
  *
  * \param startConfig [in]: Pointer to the start configuration, see \ref hash_StartConfig_t.
- *                          Must not be NULL.
+ *                          Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -856,9 +857,9 @@ hash_RequestState_t Hash_Set_Start( const hash_StartConfig_t * const startConfig
  * \ref Hash_Set_Update or \ref Hash_Set_Finish.
  *
  * \pre   A calculation shall be open (\ref Hash_Set_Start) and \p data shall not be
- *        NULL for a non-zero \p dataSize; otherwise \ref HASH_REQUEST_ERROR.
+ *        HASH_NULL_PTR for a non-zero \p dataSize; otherwise \ref HASH_REQUEST_ERROR.
  *
- * \param data     [in]: Pointer to the message chunk. May be NULL only together with dataSize 0.
+ * \param data     [in]: Pointer to the message chunk. May be HASH_NULL_PTR only together with dataSize 0.
  * \param dataSize [in]: Size of the chunk in bytes.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
@@ -891,11 +892,11 @@ hash_RequestState_t Hash_Set_Update( const hash_Data_t * const data, hash_DataCn
  * \ref HASH_MODE_HMAC, writes the outer key and waits again (RM0481 HMAC
  * operation, steps 3 and 4). The peripheral is idle again afterwards.
  *
- * \pre   A calculation shall be open and \p digest shall not be NULL with \p digestSize
+ * \pre   A calculation shall be open and \p digest shall not be HASH_NULL_PTR with \p digestSize
  *        at least the digest size of the calculation's algorithm; otherwise
  *        \ref HASH_REQUEST_ERROR (the calculation is closed either way).
  *
- * \param digest     [out]: Output digest buffer. Must not be NULL.
+ * \param digest     [out]: Output digest buffer. Must not be HASH_NULL_PTR.
  * \param digestSize [in]:  Size of \p digest in bytes.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if the digest
@@ -1026,7 +1027,7 @@ hash_RequestState_t Hash_Set_Abort( void )
  *        right after \ref Hash_Set_Start before any data, see the README rules);
  *        otherwise \ref HASH_REQUEST_ERROR.
  *
- * \param context [out]: Pointer to store the context. Must not be NULL.
+ * \param context [out]: Pointer to store the context. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -1088,7 +1089,7 @@ hash_RequestState_t Hash_Get_Context( hash_Context_t * const context )
  * \pre   Module shall be initialized, idle, no calculation already open; otherwise
  *        \ref HASH_REQUEST_ERROR and nothing is written.
  *
- * \param context [in]: Pointer to the saved context. Must not be NULL.
+ * \param context [in]: Pointer to the saved context. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -1132,7 +1133,7 @@ hash_RequestState_t Hash_Set_Context( const hash_Context_t * const context )
 
         hash_RuntimeData.CalcOpen    = HASH_FUNCTION_ACTIVE;
         hash_RuntimeData.State           = HASH_STATE_BUSY;
-        for( uint8_t idx = 0u; layout->PendingCnt > idx; idx++ )
+        for( uint32_t idx = 0u; layout->PendingCnt > idx; idx++ )
         {
             hash_RuntimeData.Pending[ idx ] = (uint8_t)( layout->PendingWord >> ( idx * HASH_BITS_PER_BYTE ) );
         }
@@ -1181,7 +1182,7 @@ hash_RequestState_t Hash_Set_IrqPriority( hash_IrqPrio_t irqPrio )
 /**
  * \brief Returns the configured HASH interrupt priority.
  *
- * \param irqPrio [out]: Pointer to store the priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store the priority. Must not be HASH_NULL_PTR.
  *
  * \return Function processing state. Returns \ref HASH_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref HASH_REQUEST_ERROR.
@@ -1218,7 +1219,7 @@ static const hash_AlgoProps_t *Hash_Get_AlgoProps( hash_Algorithm_t algorithm )
     }
     else
     {
-        /* Invalid algorithm, NULL is returned */
+        /* Invalid algorithm, HASH_NULL_PTR is returned */
     }
 
     return ( retProps );
@@ -1959,7 +1960,7 @@ static void Hash_DmaErrorIsr( gpdma_ErrorMaskId_t errMask )
         hash_RuntimeData.DmaTailBytes = 0u;
         hash_RuntimeData.DmaLastChunk = HASH_FUNCTION_INACTIVE;
         hash_RuntimeData.State        = HASH_STATE_ERROR;
-        hash_RuntimeData.XferError   |= HASH_XFER_ERROR_DMA;
+        hash_RuntimeData.XferError    = (hash_XferError_t)( (uint32_t)hash_RuntimeData.XferError | (uint32_t)HASH_XFER_ERROR_DMA );
 
         if( HASH_NULL_PTR != hash_RuntimeData.ErrorCallback )
         {
